@@ -47,7 +47,7 @@ export function createShop({ wardrobe, sound }) {
     const doll = el('div', { className: 'doll' });
     const quote = el('p', { className: 'quote' });
     const what = el('input', { maxLength: MOST.what, placeholder: HINTS[id], autocomplete: 'off', spellcheck: false, name: 'what' });
-    const by = el('input', { maxLength: MOST.by, placeholder: 'you, your cat, your site', autocomplete: 'off', spellcheck: false, name: 'by' });
+    const by = el('input', { maxLength: MOST.by, placeholder: 'you, or your site', autocomplete: 'off', spellcheck: false, name: 'by' });
     const paint = (now) => {
       doll.replaceChildren(...KINDS.map((k) => px(k === id ? color : all[k].color || SKIN[k], k === id && now ? 'now' : '')));
       const name = clean(by.value, MOST.by);

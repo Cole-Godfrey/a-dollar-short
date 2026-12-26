@@ -16,7 +16,7 @@ export const ITEMS = {
   music: ['music', 15], louder: ['louder music', 15], loudest: ['even louder music', 15],
   wall4: ['the fourth wall', 10], stairs: ['stairs', 90], helicopter: ['a helicopter', 999],
   legs: ['the ground, walking', 30], doorman: ['the doorman', 10], party: ['the party', 25],
-  hint: ['a hint', 5], clothes: ['his clothes', 300],
+  hint: ['a hint', 5], clothes: ['his clothes', 0], end: ['the end', 0],
 };
 export const NEVER = new Set(['basics']); // these can't go back
 
@@ -105,7 +105,7 @@ export const LEVELS = [
       T.cloud(out, g, 2, 13.5, 9, w.time); T.cloud(out, g, 21, 15, 7, w.time); T.cloud(out, g, -14, 14, 8, w.time); T.cloud(out, g, 38, 12.5, 9, w.time);
       T.hills(out, g, '#8da3ad', { base: 5, rise: 2.4, seed: 3.4, least: 0.12, far: true });
       T.hills(out, g, '#6d838e', { base: 2, rise: 1.8, seed: 7.5, least: 0.05 });
-      T.tree(out, g, 6.5); T.tree(out, g, -9); T.tree(out, g, 34);
+      T.tree(out, g, 7); T.tree(out, g, -9); T.tree(out, g, 34);
       T.door(out, g, 26);
       T.bricks(out, g, 15, 0, 3, 9, '#b5563f', { from: 'top', least: 0.3 });
       T.ground(out, g, ALL, { top: '#f2f6fb', dirt: '#5f6672', least: 0.22 });
@@ -188,17 +188,20 @@ export const LEVELS = [
     solids: (w) => [...base(w, ALL), { x: 20, y: 0, w: 60, h: 7 }],
     lines: {
       enemy: ['you bought an enemy.', 'it went back.'],
+      trampoline: ['a trampoline. he’s never been so happy.', 'it went back.'],
       jumping: ['he can jump.', 'no more jumping.'],
       graphics: ['that’s better.', 'he’ll manage without.'],
     },
     tick(w, dt) {
-      const m = w.mem, h = w.him;
-      const e = m.enemy ??= { x: 16, face: -1, wait: 0 };
-      if (!w.has('enemy')) { e.x = 16; e.face = -1; e.wait = 0.7; return; }
+      const m = w.mem, h = w.him, tramp = w.has('trampoline');
+      m.sag = mix(m.sag || 0, 0, dt * 9);
+      if (tramp && w.k('trampoline') > 0.9 && w.has('him') && !h.lost && h.vy <= 0 && h.y < 0.95 && Math.abs(h.x - 17) < 1.9) { h.y = 0.95; h.vy = 28.5; h.ground = false; h.boing = 1; m.sag = 1; w.sound.boing(); }
+      const e = m.enemy ??= { x: 16, face: -1, wait: 0 }, [near, far] = tramp ? [9, 13.6] : [13, 18.4];
+      if (!w.has('enemy')) { e.x = far - 2; e.face = -1; e.wait = 0.7; return; }
       if ((e.wait -= dt) > 0) return;
       e.x += e.face * dt * 2.6;
-      if (e.x < 13) e.face = 1;
-      if (e.x > 18.4) e.face = -1;
+      if (e.x < near) e.face = 1;
+      if (e.x > far) e.face = -1;
       if (h.lost || !w.has('him') || Math.abs(h.x - e.x) > 1.45 || h.y > 2 || (m.hurt ||= 0) > w.time) return;
       if (h.vy < -1 && h.y > 0.9) {
         h.y = 2; h.vy = 27.5; h.ground = false; h.boing = 1; w.sound.boing();
@@ -215,6 +218,7 @@ export const LEVELS = [
       T.hills(out, g, '#5a9384', { base: 2.4, rise: 1.6, seed: 1.2, least: 0.05 });
       T.tree(out, g, 9); T.tree(out, g, -9); T.tree(out, g, 32, 7);
       T.door(out, g, 26, 7);
+      if (w.k('trampoline') > 0.01) T.trampoline(out, w.k('trampoline'), 17, 0, w.mem.sag || 0);
       if (e && w.k('enemy') > 0.01) T.enemy(out, w.k('enemy'), e.x, 0, e.face, w.time);
       T.ground(out, g, [[-40, 20], [20, 72, 7]], { top: '#f4f9ff', dirt: '#8a705d', least: 0.3 });
     },
@@ -269,8 +273,14 @@ export const LEVELS = [
     hint: 'without the fourth wall, you could just pick him up.',
     solids: (w) => [...base(w, ALL), { x: 24, y: 0, w: 8, h: 12 }],
     lines: {
-      wall4: ['he’s forgotten you’re there.', ['oh. he can see you.', 'you can pick him up.']],
+      wall4: ['he’s forgotten you’re there.', 'oh. he can see you.'],
       graphics: ['that’s better.', 'he’ll manage without.'],
+    },
+    tick(w, dt) {
+      const m = w.mem;
+      if (w.him.held) m.held = true;
+      m.alone = w.has('wall4') || m.held ? 0 : (m.alone || 0) + dt;
+      if (m.alone > 9 && !m.told) { m.told = true; w.say('you can pick him up.'); }
     },
     draw(w, out) {
       const g = w.k('set');
@@ -287,9 +297,9 @@ export const LEVELS = [
   {
     // 9: the party. he can't go in like that
     start: [4, 0], door: [23, 0], sky: night, party: true,
-    items: ['him', 'legs', 'graphics', 'doorman', 'party', 'hat', 'shirt', 'pants'], have: ['him', 'legs', 'graphics', 'doorman', 'party'],
+    items: ['him', 'legs', 'graphics', 'doorman', 'party', 'hat', 'shirt', 'pants', 'end'], have: ['him', 'legs', 'graphics', 'doorman', 'party'],
     intro: ['the party. he’s been looking forward to this.'],
-    solids: (w) => [...base(w, ALL), ...(w.mem.welcome ? [] : [{ x: 21.2, y: 0, w: 1, h: 8 }])],
+    solids: (w) => [...base(w, ALL), ...(w.mem.welcome || !w.has('doorman') ? [] : [{ x: 21.2, y: 0, w: 1, h: 8 }])],
     lines: {
       doorman: ['he’s back.', 'he’s gone home. he took the key with him.'],
       party: ['it’s on again.', 'it’s very quiet now.'],
@@ -303,7 +313,11 @@ export const LEVELS = [
       m.on = mix(m.on ?? 0, w.has('party') ? 1 : 0, dt * 5);
       m.open = clamp((m.open || 0) + (m.welcome && w.has('doorman') ? dt * 2 : -dt * 3));
       w.sound.party(w.has('party') ? 0.4 : 0);
-      if (!m.met && w.has('doorman') && w.has('him') && h.x > 17.5) { m.met = true; w.meet(); }
+      if (!w.has('him') || h.lost) return;
+      if (w.has('doorman')) {
+        if (!m.welcome && h.x > 20.8) { Object.assign(h, { x: 20.7, vx: -11, vy: 10, ground: false, stun: 0.5 }); w.sound.bump(); } // he was standing in the doorman's place
+        if (!m.met && h.x > 17.5) { m.met = true; w.meet(); }
+      } else if (!m.locked && Math.abs(h.x - 24) < 1.2) { m.locked = true; w.say('locked. he really did take the key.'); }
     },
     draw(w, out) {
       const g = w.k('set') * w.k('legs'), m = w.mem, up = (1 - w.k('set')) * -18, on = m.on || 0, b = Math.max(0, 1 - ((w.time * 2) % 1) * 1.8);
@@ -315,7 +329,7 @@ export const LEVELS = [
       const hue = (i) => { const a = (w.time * 0.5 + i * 0.37) * 6.283; return [1 + Math.sin(a), 1 + Math.sin(a + 2.1), 1 + Math.sin(a + 4.2)].map((v) => v * (0.35 + b * 0.5) * 1.5); };
       [[18.5, 8], [23.5, 8], [28.5, 8], [28.5, 2]].forEach(([x, y], i) => { T.lit(out, x, up + y, 3, 3, on, hue(i)); });
       // somebody's dancing in there
-      if (on > 0.5) for (const [x, y, s] of [[19.6, 8, 0], [29.4, 8, 2], [30.6, 2, 1]]) { const j = Math.abs(Math.sin(w.time * 6.28 + s)) * 0.5; out.push(box(x + Math.sin(w.time * 3.1 + s) * 0.5, up + y, 0.9, 1.2 + j, '#141020', { flat: 0.1, pattern: 0, least: 0 })); }
+      if (on > 0.5) for (const [x, y, s] of [[19.6, 8, 0], [29.4, 8, 2], [29.9, 2, 1]]) { const j = Math.abs(Math.sin(w.time * 6.28 + s)) * 0.5; out.push(box(x + Math.sin(w.time * 3.1 + s) * 0.5, up + y, 0.9, 1.2 + j, '#141020', { flat: 0.1, pattern: 0, least: 0 })); }
       T.door(out, w.k('set'), 23, 0, { open: m.open || 0, frame: '#d9a441', light: [2.6 * on + 0.1, 1.4, 1.9 * on] });
       const dk = w.k('doorman');
       if (dk > 0.01) { const y = (1 - dk) * 22; T.person(out, 21.6, y, ['#22202c', '#22202c', '#f4f0f0', '#c98d66'], { least: 0.12, flat: 0.55 }); }

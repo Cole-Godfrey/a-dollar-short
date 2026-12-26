@@ -7,19 +7,21 @@ const DYES = ['#e23b2e', '#f28c28', '#f7cf3d', '#58b368', '#2f8f9d', '#3f6fd8', 
 const HINTS = { hat: 'a very small sombrero', shirt: 'a hawaiian shirt', pants: 'cargo shorts' };
 const ask = { hat: 'what kind of hat is it?', shirt: 'what kind of shirt is it?', pants: 'what kind of pants are they?' };
 const a = (id) => (id === 'pants' ? 'pants' : `a ${id}`);
+const MOST = { what: 40, by: 24 }; // letters
 export const PLAN = 'a-dollar-short-plan';
 
-export function createShop({ wardrobe, sound, w, onClose }) {
+export function createShop({ wardrobe, sound }) {
   const box = $('#shop');
-  let closed = null;
+  let closed = null, at = '';
   const show = (...kids) => { box.replaceChildren(el('div', {}, ...kids)); if (!box.open) box.showModal(); box.scrollTop = 0; box.focus(); };
   const close = () => box.close();
-  box.addEventListener('close', () => { const f = closed; closed = null; f?.(); onClose?.(); });
+  box.addEventListener('close', () => { const f = closed; closed = null; f?.(); });
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
   const from = (g) => (g.by ? `from ${g.by}` : 'from somebody nice');
 
   function list({ met = false, then } = {}) {
     if (then) closed = then;
+    at = 'list';
     const all = wardrobe(), left = KINDS.filter((id) => !all[id].color);
     const rack = el('div', { className: 'rack' });
     for (const id of KINDS) {
@@ -29,25 +31,27 @@ export function createShop({ wardrobe, sound, w, onClose }) {
     }
     show(
       el('h2', { textContent: left.length ? 'his clothes' : 'he’s dressed' }),
-      left.length ? el('p', { textContent: met ? 'they won’t let him in like that, and the budget’s gone. so these are real.' : 'the budget was $1, so he hasn’t got any. these are real.' }) : null,
-      left.length ? el('p', { textContent: `a dollar each, ${all.price} with the card fee, and each one can only be bought once. you pick the color and say what it is. he’ll wear it in everybody’s game from then on.` }) : el('p', { textContent: 'three people bought him clothes, so he can go to the party now.' }),
+      left.length ? el('p', { textContent: `${met ? 'they won’t let him in like that, and the budget’s gone.' : `the budget was $1, so ${left.length < 3 ? 'he’s short of a few' : 'he hasn’t got any'}.`} these cost real money, ${all.price} each. that’s a dollar after the card fee.` }) : el('p', { textContent: 'three people bought him clothes, so he can go to the party now.' }),
+      left.length ? el('p', { textContent: 'there’s only one hat, one shirt and one pair of pants, ever. whoever buys one picks the color and says what it is, and he wears it in everybody’s game from then on.' }) : null,
       rack,
-      left.length ? el('p', { textContent: `when he has all three he gets into the party, and everybody can see how it ends. you’ll be at the party too.` }) : null,
-      el('div', { className: 'row' }, el('button', { className: 'plain', type: 'button', textContent: left.length ? (met ? 'not me' : 'back to the game') : 'back', onclick: close })),
+      left.length ? el('p', { textContent: 'the last level is a party, and he needs all three to get in. the people who bought them are in there too, by name.' }) : null,
+      el('div', { className: 'row' }, el('button', { className: 'plain', type: 'button', textContent: left.length ? 'back to the game' : 'back', onclick: close })),
     );
   }
 
-  function pick(id) {
+  function pick(id, then) {
+    if (then) closed = then;
+    at = id;
     const all = wardrobe(), pay = all[id].pay;
     let color = DYES[{ hat: 2, shirt: 0, pants: 5 }[id]];
     const doll = el('div', { className: 'doll' });
     const quote = el('p', { className: 'quote' });
-    const what = el('input', { maxLength: 28, placeholder: HINTS[id], autocomplete: 'off', spellcheck: false, name: 'what' });
-    const by = el('input', { maxLength: 20, placeholder: 'if you like', autocomplete: 'off', spellcheck: false, name: 'by' });
+    const what = el('input', { maxLength: MOST.what, placeholder: HINTS[id], autocomplete: 'off', spellcheck: false, name: 'what' });
+    const by = el('input', { maxLength: MOST.by, placeholder: 'if you like', autocomplete: 'off', spellcheck: false, name: 'by' });
     const paint = (now) => {
       doll.replaceChildren(...KINDS.map((k) => px(k === id ? color : all[k].color || SKIN[k], k === id && now ? 'now' : '')));
-      const name = clean(by.value, 20);
-      quote.textContent = `he’ll be wearing ${clean(what.value, 28) || HINTS[id]}${name ? `, from ${name}` : ''}.`;
+      const name = clean(by.value, MOST.by);
+      quote.textContent = `he’ll be wearing ${clean(what.value, MOST.what) || HINTS[id]}${name ? `, from ${name}` : ''}.`;
     };
     const any = el('input', { type: 'color', value: '#7bc47f', 'aria-label': 'any other color' });
     any.oninput = () => { color = any.value; form.querySelectorAll('[name="dye"]').forEach((r) => { r.checked = false; }); paint(true); };
@@ -59,12 +63,12 @@ export function createShop({ wardrobe, sound, w, onClose }) {
       el('label', { className: 'field' }, el('span', { textContent: 'who’s it from?' }), by),
       quote,
       el('div', { className: 'row' }, pay ? el('button', { className: 'big', textContent: `pay ${all.price}` }) : el('p', { className: 'note', textContent: 'the till isn’t open yet. come back in a bit.' }), el('button', { className: 'plain', type: 'button', textContent: 'back', onclick: () => list() })),
-      el('p', { className: 'small', textContent: 'you pay on stripe’s page and come straight back here. if somebody beats you to it, you don’t pay. nasty ones get changed. the money goes to cole godfrey, who put this online.' }),
+      el('p', { className: 'small', textContent: 'you pay on stripe’s page and come straight back here. if somebody beats you to it, you don’t pay. nasty ones get changed. the money goes to cole godfrey.' }),
     );
     what.oninput = by.oninput = () => paint();
     form.onsubmit = (e) => {
       e.preventDefault();
-      const plan = { id, color, what: clean(what.value, 28) || HINTS[id], by: clean(by.value, 20) };
+      const plan = { id, color, what: clean(what.value, MOST.what) || HINTS[id], by: clean(by.value, MOST.by) };
       try { localStorage.setItem(PLAN, JSON.stringify(plan)); } catch { /* stripe remembers it anyway */ }
       sound.coin();
       const link = new URL(pay);
@@ -77,6 +81,7 @@ export function createShop({ wardrobe, sound, w, onClose }) {
 
   // back from stripe
   function thanks(plan) {
+    at = 'thanks';
     const left = KINDS.filter((k) => !wardrobe()[k].color);
     const share = el('button', { className: 'big', type: 'button', textContent: 'copy the link' });
     share.onclick = () => copy(share);
@@ -95,6 +100,5 @@ export function createShop({ wardrobe, sound, w, onClose }) {
       else { await navigator.clipboard.writeText(url); button.textContent = 'copied'; }
     } catch { /* closed the share sheet */ }
   }
-  void w;
-  return { list, pick, thanks, copy, get open() { return box.open; }, SKIN };
+  return { list, pick, thanks, copy, get open() { return box.open; }, get at() { return at; } };
 }

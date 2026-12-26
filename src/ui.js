@@ -1,4 +1,5 @@
 import { ITEMS } from './levels.js';
+import { KINDS } from './pack.js';
 
 export function el(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
@@ -44,7 +45,6 @@ export function createUI() {
 
     // the price list
     bill({ title, rows, tap, foot }) {
-      const old = bill.querySelector('.paper');
       const paper = el('div', { className: 'paper new' }, el('p', { className: 'head' }, el('b', { textContent: title, style: { fontWeight: 400 } }), el('span', { textContent: 'budget $1.00' })));
       const list = el('ul');
       for (const row of rows) {
@@ -54,28 +54,37 @@ export function createUI() {
       }
       paper.append(list, foot || el('p', { className: 'left' }, el('span', { textContent: 'left to spend' }), el('b')));
       bill.hidden = false;
-      if (old && !old.classList.contains('old')) { old.classList.remove('new'); old.classList.add('old'); old.inert = true; setTimeout(() => old.remove(), 520); }
+      for (const old of bill.querySelectorAll('.paper:not(.old)')) { old.classList.remove('new'); old.classList.add('old'); old.inert = true; setTimeout(() => old.remove(), 520); }
       bill.append(paper);
       return paper;
     },
     // which things are in the game right now, and what that leaves
     refresh(w, wardrobe) {
       const paper = bill.querySelector('.paper:not(.old)');
-      if (!paper) return;
+      if (!paper?.querySelector('.item')) return; // the last receipt stays as it is
+      const all = KINDS.every((k) => wardrobe[k].color);
       paper.querySelectorAll('.item').forEach((b) => {
         const id = b.dataset.id, [mark, name, , price] = b.children;
-        if (['hat', 'shirt', 'pants'].includes(id)) {
+        if (KINDS.includes(id)) {
           const got = wardrobe[id];
-          b.className = 'item real';
+          b.classList.add('real');
           b.setAttribute('aria-checked', got.color ? 'true' : 'false');
           mark.textContent = got.color ? '[x]' : '[ ]';
           name.replaceChildren(got.color ? got.what || `a ${id}` : id === 'pants' ? 'pants' : `a ${id}`);
-          price.textContent = got.color ? 'paid' : '$1.00';
+          price.textContent = got.color ? 'paid' : wardrobe.price;
+          return;
+        }
+        if (id === 'clothes') {
+          b.classList.add('real');
+          b.setAttribute('aria-checked', all ? 'true' : 'false');
+          mark.textContent = all ? '[x]' : '[ ]';
+          name.textContent = 'his clothes';
+          price.textContent = all ? 'paid' : 'real money';
           return;
         }
         const [label, cents] = ITEMS[id], need = w.level.needs?.[id];
         const has = w.owned.has(id);
-        b.parentNode.hidden = !!need && !w.owned.has(need) && !has;
+        b.parentNode.hidden = id === 'end' ? !w.mem.end : !!need && !w.owned.has(need) && !has;
         b.setAttribute('aria-checked', has ? 'true' : 'false');
         b.classList.toggle('fixed', !w.canReturn(id));
         mark.textContent = has ? '[x]' : '[ ]';

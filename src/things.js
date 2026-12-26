@@ -106,6 +106,12 @@ export function enemy(out, k, x, y, face, t) {
   for (const e of [-0.45, 0.35]) out.push(box(x + e + face * 0.28 - 0.14, dy + hop + 1.1, 0.3, 0.42, '#20060a', { solid: false, pattern: 0, flat: 0.05, turn: 0 }));
 }
 
+export function trampoline(out, k, x, y, sag) {
+  const dy = y + (1 - k) * 22;
+  for (const side of [-1, 1]) out.push(box(x + side * 1.5 - 0.15, dy, 0.3, 0.7, '#4a4f63', { solid: false, flat: 0.4, pattern: 0 }));
+  out.push(box(x - 1.9, dy + 0.62 - sag * 0.4, 3.8, 0.32, '#3f6fd8', { flat: 0.62, pattern: 0 }));
+}
+
 export function lit(out, x, y, w, h, on, color = [1.7, 1.05, 0.5]) {
   if (on > 0.02) out.push(box(x, y, w, h, '#ffd08a', { glow: color.map((v) => v * on), pattern: 0, flat: 0.75 }));
   else out.push(box(x, y, w, h, '#1c2233', { solid: false, flat: 0.16, pattern: 0.4 }));

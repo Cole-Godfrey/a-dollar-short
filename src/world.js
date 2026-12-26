@@ -53,7 +53,9 @@ export function createWorld({ sound, wardrobe, on }) {
     Object.assign(him, { x, y, vx: 0, vy: 0, ground: true, lost: 0, born: w.time + delay, spin: 0, turn: 0, stun: 0, face: 1, held: false, ticks: 0, idle: 0 });
     body = [{ x: 0, y: 0, vx: 0, vy: 0 }, { x: 0, y: 0, vx: 0, vy: 0 }];
     him.chain = null;
+    if (!w.has('gravity')) drift();
   };
+  const drift = () => { him.vy = 2.2; him.ground = false; him.spin = -him.face * 0.5; };
 
   w.set = (id, want) => {
     if (id === 'snow') w.snow = want;
@@ -64,7 +66,7 @@ export function createWorld({ sound, wardrobe, on }) {
     if (!want) for (const other in needs) if (needs[other] === id && w.owned.has(other)) gone.push(other);
     if (springs[id]) { springs[id].to = want ? 1 : 0; springs[id].wait = 0; }
     if (id === 'him') { if (want) w.place(); }
-    if (id === 'gravity') { if (want) { him.spin = 0; } else if (him.ground) { him.vy = 1.7; him.ground = false; him.spin = -him.face * 0.5; } }
+    if (id === 'gravity') { if (want) { him.spin = 0; } else if (him.ground) drift(); }
     if (id === 'collisions' && want) free();
     // the ground turned up while he was underneath it
     if ((id === 'ground' || id === 'legs') && want && w.has('him') && hits(him.x, him.y, w.level.solids(w))) { him.y = w.view.y + w.view.h / 2 + 1; him.vy = -14; }
@@ -78,7 +80,7 @@ export function createWorld({ sound, wardrobe, on }) {
   function free() {
     const list = w.level.solids(w);
     if (!hits(him.x, him.y, list)) return;
-    for (let d = 0.25; d < 16; d += 0.25) for (const [dx, dy] of [[0, d], [-d, 0], [d, 0]]) if (!hits(him.x + dx, him.y + dy, list)) { him.x += dx; him.y += dy; return; }
+    for (let d = 0.25; d < 16; d += 0.25) for (const [dx, dy] of [[0, d], [0, -d], [-d, 0], [d, 0]]) if (!hits(him.x + dx, him.y + dy, list)) { him.x += dx; him.y += dy; return; }
   }
 
   function move(dt) {

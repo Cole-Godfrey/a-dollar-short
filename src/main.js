@@ -15,11 +15,12 @@ const light = createLight(canvas), sound = createSound(), ui = createUI();
 let save = { level: 0, costs: [], ms: 0, ...read(SAVE) };
 let wardrobe = { price: '$1.40', hat: {}, shirt: {}, pants: {} };
 let mode = 'title', plans = [], region = null, met = false;
+const told = new Set();
 let ease = 0; // how much to go easy on a slow machine
 const EASE = [[2, 1], [1.5, 1], [1, 2], [1, 4], [1, 0]]; // most screen pixels per css pixel, new light every so many frames
 
 const w = createWorld({ sound, wardrobe: () => wardrobe, on: { done, lost, loop } });
-const shop = createShop({ wardrobe: () => wardrobe, sound, w });
+const shop = createShop({ wardrobe: () => wardrobe, sound });
 Object.assign(w, { say: ui.say, also: ui.then, speak: ui.speak });
 const later = (secs, run) => plans.push({ at: w.time + secs, run });
 const what = (id) => wardrobe[id].what || `a ${id}`;
@@ -53,6 +54,7 @@ function go(n) {
   save.level = n;
   write(SAVE, save);
   plans = [];
+  told.clear();
   met = false;
   ui.unspeak();
   w.load(L);
@@ -71,11 +73,13 @@ function toggle(id) {
   if (w.leaving) return;
   if (id === 'clothes' || KINDS.includes(id)) {
     sound.pixel(2);
-    const open = () => { if (KINDS.includes(id) && !wardrobe[id].color) shop.pick(id); else shop.list({ met }); };
+    if (KINDS.includes(id)) ui.point(null);
+    const open = () => { if (KINDS.includes(id) && !wardrobe[id].color) shop.pick(id, stay); else shop.list({ met, then: stay }); };
     // sold everything in the level to afford a hat
-    if (KINDS.includes(id) && !wardrobe[id].color && !w.spent()) { ui.say('good thinking. but that’s pretend money, and this is real.'); later(3, open); } else open();
+    if (KINDS.includes(id) && !wardrobe[id].color && !w.spent()) { ui.say('good thinking, but you’re 40¢ short. it has to be real money, too.'); later(3.4, () => { if (!shop.open) open(); }); } else open();
     return;
   }
+  if (id === 'end') { wait(); return; }
   const L = w.level, [, price] = ITEMS[id], has = w.owned.has(id);
   if (NEVER.has(id)) { sound.no(); ui.no(id); ui.say('those have to stay.'); return; }
   if (!has) {
@@ -100,13 +104,21 @@ function toggle(id) {
   pads();
 }
 
+// says so once when they try something he can't do
+function cannot(id) {
+  if (mode !== 'play' || w.has(id) || told.has(id) || w.leaving) return;
+  told.add(id);
+  if (id === 'walking') ui.say(w.has('him') ? 'he can’t walk yet. that’s 10¢.' : 'there’s nobody there yet.');
+  else ui.say(w.level.items.includes('jumping') ? 'he can’t jump yet. that’s 30¢.' : 'he can’t jump. nobody paid for that here.');
+}
+
 function lost() { const l = w.level.lost; if (l) ui.say(typeof l === 'function' ? l(w) : l); }
 function loop() { if (w.fell === 3 && w.level.lost) lost(); }
 
 function done() {
   if (w.level.party) { later(0.5, inside); return; }
   save.costs[save.level] = w.spent();
-  ui.stamp(money(w.spent()));
+  ui.stamp(`paid ${money(w.spent())}`);
   ui.hush();
   const n = save.level + 1;
   save.level = n;
@@ -119,8 +131,10 @@ function done() {
 w.meet = () => {
   const got = KINDS.filter((k) => wardrobe[k].color), miss = KINDS.filter((k) => !wardrobe[k].color);
   met = true;
+  ui.point(null);
   if (!miss.length) {
-    ui.speak(`${join(got.map(what))}. lovely. in you go.`, 21.6, 5, 5);
+    const all = join(got.map(what));
+    ui.speak(`${all.length < 70 ? all : 'hat, shirt, pants'}. lovely. in you go.`, 21.6, 5, 5);
     sound.talk(9);
     ui.hush();
     later(1.6, () => { w.mem.welcome = true; });
@@ -129,16 +143,25 @@ w.meet = () => {
   ui.speak(got.length ? `very nice ${join(got)}. no ${join(miss, 'or')}, though.` : 'sorry. hat, shirt and pants only.', 21.6, 5, 4.4);
   sound.talk(got.length ? 7 : 6);
   ui.hush();
-  later(1.9, () => ui.say(got.length ? 'so close.' : 'he hasn’t got any of those.', { keep: true }));
-  later(4.4, () => { if (!shop.open) shop.list({ met: true, then: wait }); });
+  later(1.9, () => ui.say([got.length ? 'so close.' : 'he hasn’t got any of those.', 'the red ones are for sale. for real money, though.'], { keep: true }));
+  later(5, () => { if (mode === 'play' && w.mem.met && !shop.open) ui.point(miss[0]); });
+  later(30, () => { if (mode === 'play' && w.mem.met && !shop.open) stay(); });
 };
-// nobody paid, so he waits
+// nobody paid, so he stays outside. the level goes on until they've had enough
+function stay() {
+  if (mode !== 'play' || !w.level.party || !w.mem.met || w.mem.end || w.dressed()) return;
+  w.mem.end = true;
+  ui.refresh(w, wardrobe);
+  ui.say('that’s all right. he can listen to the music from here.', { keep: true });
+  ui.point('end');
+  layout();
+}
 function wait() {
-  if (mode !== 'play' || !w.level.party || w.dressed()) return;
   mode = 'end';
   ui.unspeak();
-  ui.say('that’s all right. he can listen to the music from here.', { keep: true });
-  score('he’s waiting for the rest of his clothes.');
+  const got = KINDS.filter((k) => wardrobe[k].color);
+  ui.say(got.length ? 'he’s used to waiting.' : 'he’ll be all right. it’s only snow.', { keep: true });
+  score(got.length ? 'he’s still outside. they won’t let him in without the rest.' : 'he’s still outside, with nothing on.');
 }
 function inside() {
   mode = 'inside';
@@ -159,9 +182,10 @@ function score(line) {
   const share = el('button', { className: 'plain', type: 'button', textContent: 'copy the link' });
   share.onclick = () => shop.copy(share);
   const costs = LEVELS.slice(0, -1).map((_, i) => save.costs[i] ?? null);
+  const miss = KINDS.filter((k) => !wardrobe[k].color);
   const paper = ui.score({ title: 'the end', costs, minutes: `it took ${mins ? `${mins} min ` : ''}${secs} s`, lines: [line], buttons: [
+    miss.length ? el('button', { className: 'big', type: 'button', textContent: miss.length === 3 ? 'buy him some clothes' : `buy him ${join(miss.map((k) => (k === 'pants' ? k : `a ${k}`)), 'or')}`, onclick: () => shop.list({ met: true }) }) : null,
     share,
-    w.dressed() ? null : el('button', { className: 'plain', type: 'button', textContent: 'his clothes', onclick: () => shop.list() }),
     el('button', { className: 'plain', type: 'button', textContent: 'play again', onclick: () => { save = { level: 0, costs: [], ms: 0 }; sound.quiet(); go(0); } }),
   ].filter(Boolean) });
   sound.print(8);
@@ -185,7 +209,8 @@ async function dressUp(first) {
   w.him.vy = 9; w.him.ground = false;
   w.confetti(50);
   if (mode !== 'title') ui.say(`somebody just bought him ${join(fresh.map(what))}.`);
-  if (shop.open) shop.list({ met });
+  // don't throw away what somebody's typing unless it's sold
+  if (shop.open && (shop.at === 'list' || fresh.includes(shop.at))) shop.list({ met });
   // that was the last thing he needed, and he's already at the door
   if (w.level.party && w.mem.met && w.dressed()) later(3, w.meet);
 }
@@ -200,7 +225,7 @@ addEventListener('keydown', (e) => {
   if (shop.open || $('#about').open || e.metaKey || e.ctrlKey || e.altKey) return;
   const on = e.target.closest?.('button, a');
   if (on && (e.key === ' ' || e.key === 'Enter')) return;
-  if (names[e.key]) { e.preventDefault(); sound.start(); if (names[e.key] === 'jump') { if (!e.repeat) w.jump(); } else { keys.add(names[e.key]); steer(); } } else if (e.key === 'm') mute();
+  if (names[e.key]) { e.preventDefault(); sound.start(); if (names[e.key] === 'jump') { if (!e.repeat) { cannot('jumping'); w.jump(); } } else { cannot('walking'); keys.add(names[e.key]); steer(); } } else if (e.key === 'm') mute();
   else if (/^[1-9]$/.test(e.key) && mode === 'play') { const b = [...document.querySelectorAll('#bill .paper:not(.old) li:not([hidden]) .item')][+e.key - 1]; b?.click(); }
 });
 addEventListener('keyup', (e) => { if (names[e.key]) { keys.delete(names[e.key]); steer(); } });
@@ -256,8 +281,8 @@ $('#help').onclick = () => {
     el('p', { textContent: 'get him to the door. everything in the level has a price, and you have $1. tap a thing in the list to buy it, tap it again to take it back and get the money back.' }),
     el('p', { textContent: touch ? 'hold the arrows to walk. the jump button shows up once he can jump.' : 'walk with the arrow keys or a and d, jump with space. the number keys work the list too, 1 is the top line.' }),
     el('p', { textContent: 'if you’re stuck, hints are 5¢ and you can take them back afterwards.' }),
-    el('p', { textContent: `his clothes are the only things that cost real money. a hat, a shirt and pants, ${wardrobe.price} each, one of each, for everybody.` }),
-    el('p', {}, 'the code is on ', link('https://github.com/Cole-Godfrey/a-dollar-short', 'github'), '. the one before this was ', link('https://cole-godfrey.github.io/one-left/', 'one left'), '.'),
+    el('p', { textContent: `his clothes are the only thing that costs real money. there’s one hat, one shirt and one pair of pants, ${wardrobe.price} each, and once somebody has bought one it’s gone.` }),
+    el('p', {}, 'the code is on ', link('https://github.com/Cole-Godfrey/a-dollar-short', 'github'), '. there’s another game about a dollar, ', link('https://cole-godfrey.github.io/one-left/', 'one left'), '.'),
     el('div', { className: 'row' }, el('button', { className: 'plain', type: 'button', textContent: 'close', onclick: close }),
       mode === 'play' && !w.level.party ? el('button', { className: 'plain', type: 'button', textContent: 'skip this level', onclick: () => { close(); save.costs[save.level] = null; go(save.level + 1); } }) : null,
       mode !== 'title' ? el('button', { className: 'plain', type: 'button', textContent: 'title', onclick: () => { close(); sound.quiet(); title(); } }) : null)));

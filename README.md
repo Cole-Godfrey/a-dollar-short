@@ -6,9 +6,9 @@ a puzzle game with a budget of $1.
 
 ![a man made of three pixels standing under a street lamp in the snow, next to a receipt with the price of everything in the picture](preview.png)
 
-everything in a level has a price. gravity is 10¢, the moon is 25¢ and graphics are 30¢. you buy what he needs to get to the door, and you can take things back for the full price. some levels can only be solved by taking something back. it takes about five minutes.
+everything in a level has a price. gravity is 10¢, the moon is 25¢ and graphics are 30¢. you buy what he needs to get to the door, and you can take things back for the full price. some levels can only be solved by taking something back. it takes about ten minutes.
 
-the hero is three pixels tall, a cent for each, and there was nothing left for clothes. so those are real. a hat, a shirt and pants cost a dollar each, $1.40 with the card fee. each one can be bought once, and he wears it in everybody's game from then on. whoever buys it picks the color and says what it is. when he has all three they let him into the party at the end. `wardrobe.json` says what he's got so far.
+the hero is three pixels tall, a cent for each, and there was nothing left for clothes, so those cost real money. there's one hat, one shirt and one pair of pants, $1.40 each, which is a dollar after the card fee. whoever buys one picks the color and says what it is, and he wears it in everybody's game from then on. when he has all three they let him into the party at the end. `wardrobe.json` says what he's got so far.
 
 ## how it's made
 

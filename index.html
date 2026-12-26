@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>a dollar short</title>
+<meta name="description" content="a puzzle game with a budget of $1. gravity is 10¢, the moon is 25¢. the hero is three pixels tall and there was nothing left for clothes.">
+<link rel="canonical" href="https://cole-godfrey.github.io/a-dollar-short/">
+<meta property="og:title" content="a dollar short">
+<meta property="og:description" content="a puzzle game with a budget of $1. gravity is 10¢, the moon is 25¢. the hero is three pixels tall and there was nothing left for clothes.">
+<meta property="og:image" content="https://cole-godfrey.github.io/a-dollar-short/preview.png">
+<meta property="og:image:alt" content="a man made of three pixels, standing under a street lamp in the snow with nothing on">
+<meta property="og:url" content="https://cole-godfrey.github.io/a-dollar-short/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0f24">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/three-pixels.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="title">
+<canvas id="stage" aria-label="a small world made of pixels. the hero is three of them. walk with the arrow keys, jump with space, and use the price list to buy and return things."></canvas>
+<p id="say" aria-live="polite"></p>
+<p id="bubble" hidden></p>
+
+<main id="title">
+  <h1>a dollar short</h1>
+  <p id="pitch">a puzzle game with a budget of $1. he’s three pixels tall, and there was nothing left for clothes.</p>
+  <div class="row">
+    <button id="play" class="big">play</button>
+    <button id="again" class="plain" hidden></button>
+    <button id="dress" class="plain">buy him some clothes</button>
+  </div>
+</main>
+
+<aside id="bill" aria-label="price list" hidden></aside>
+
+<div id="pad" hidden>
+  <button data-go="left" aria-label="walk left">←</button>
+  <button data-go="right" aria-label="walk right">→</button>
+  <button data-go="jump" aria-label="jump">↑</button>
+</div>
+
+<nav>
+  <button id="help" aria-label="about the game">?</button>
+  <button id="mute" aria-label="sound"></button>
+</nav>
+<dialog id="shop" tabindex="-1"></dialog>
+<dialog id="about" tabindex="-1"></dialog>
+<noscript><p class="sorry">this game needs javascript.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

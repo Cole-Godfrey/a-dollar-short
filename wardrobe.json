@@ -1,6 +1,12 @@
 {
   "price": "$1.40",
-  "hat": { "pay": null },
-  "shirt": { "pay": null },
-  "pants": { "pay": null }
+  "hat": {
+    "pay": "https://buy.stripe.com/4gM7sMdlBfIz45o3Oa1RC07"
+  },
+  "shirt": {
+    "pay": "https://buy.stripe.com/bJedRa1CT53VgSa0BY1RC08"
+  },
+  "pants": {
+    "pay": "https://buy.stripe.com/dRmeVechx0NF31k3Oa1RC09"
+  }
 }

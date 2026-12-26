@@ -277,7 +277,9 @@ function layout() {
   else if (tall) {
     const list = shown ? bill.querySelector('.paper:not(.old)')?.offsetHeight || 0 : 0;
     height = Math.max(H * 0.3, H - list);
-    region = { x: 0, y: 0, w: W, h: height, low: -Math.max(4.6, 66 / (W / 33)) };
+    // enough ground under him for the arrows
+    const arrows = H <= 640 ? 54 : 62;
+    region = { x: 0, y: 0, w: W, h: height, low: -Math.max(4.6, (arrows + 4) / (W / 33), Math.min(8, (arrows * 16.8) / Math.max(1, height - arrows))) };
   } else {
     side = shown ? (flatPhone ? 276 : 408) : 0;
     region = { x: 0, y: 0, w: W - side, h: H, low: touch && flatPhone ? -7 : -4.6 };

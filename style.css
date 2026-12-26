@@ -11,7 +11,7 @@ canvas:focus { outline: none; }
 #stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
 /* what the game says */
-#say { position: fixed; top: calc(22px + env(safe-area-inset-top)); left: 0; right: var(--side, 0px); text-align: center; padding: 0 76px; font-size: 30px; line-height: 40px; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity .25s; --dark: rgba(14, 14, 30, .5); text-shadow: 0 3px 0 rgba(10, 10, 22, .6), 2px 0 0 var(--dark), -2px 0 0 var(--dark), 0 -2px 0 var(--dark), 0 2px 0 var(--dark); }
+#say { position: fixed; top: calc(22px + env(safe-area-inset-top)); left: 0; right: var(--side, 0px); text-align: center; padding: 0 76px; font-size: 30px; line-height: 40px; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity .25s; --dark: rgba(14, 14, 30, .8); text-shadow: 0 4px 0 var(--dark), 2px 0 0 var(--dark), -2px 0 0 var(--dark), 0 -2px 0 var(--dark), 0 2px 0 var(--dark), 2px 2px 0 var(--dark), -2px 2px 0 var(--dark), 2px -2px 0 var(--dark), -2px -2px 0 var(--dark); }
 #say.on { opacity: 1; transition: none; }
 #bubble { position: fixed; background: #fff; color: var(--ink); padding: 8px 14px; transform: translate(-50%, -100%); width: max-content; max-width: min(420px, calc(100vw - var(--side, 0px) - 16px)); text-align: center; text-wrap: balance; line-height: 26px; box-shadow: 0 6px 0 rgba(0, 0, 0, .3); }
 #bubble::after { content: ''; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px; background: #fff; }
@@ -147,8 +147,13 @@ legend, .field span { display: block; padding: 0; margin-bottom: 8px; line-heigh
   .stamp { bottom: 60px; }
   .score { columns: 2; column-gap: 28px; }
 }
-@media (max-width: 799px) and (max-aspect-ratio: 1/1) and (max-height: 640px) { .item { padding: 2px 8px 4px; } .head { line-height: 24px; } h1 { font-size: 50px; line-height: 45px; } }
-@media (max-width: 359px) and (max-aspect-ratio: 1/1) { body { font-size: 18px; } }
+@media (max-width: 799px) and (max-aspect-ratio: 1/1) and (max-height: 640px) {
+  .item { padding: 2px 8px 4px; } .head { line-height: 24px; }
+  h1 { font-size: 40px; line-height: 36px; text-shadow: 0 5px 0 rgba(8, 10, 28, .6); } #title { padding-top: calc(64px + env(safe-area-inset-top)); } #pitch { margin: 14px 0 18px; }
+  #title .big { padding: 5px 30px 9px; } #title .plain { padding: 6px 16px 8px; }
+  #pad button { height: 44px; line-height: 36px; }
+}
+@media (max-width: 359px) and (max-aspect-ratio: 1/1) { body { font-size: 18px; } #pitch { line-height: 24px; } }
 
 /* phones held sideways */
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {

@@ -4,7 +4,7 @@ import { createSound } from './sound.js';
 import { createShop, PLAN } from './shop.js';
 import { createUI, el, $, money } from './ui.js';
 import { LEVELS, TITLE, INSIDE, ITEMS, NEVER } from './levels.js';
-import { KINDS } from './pack.js';
+import { KINDS, pieces } from './pack.js';
 
 const SAVE = 'a-dollar-short', BOUGHT = 'a-dollar-short-bought';
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -20,7 +20,7 @@ let ease = 0; // how much to go easy on a slow machine
 const EASE = [[2, 1], [1.5, 1], [1, 2], [1, 4], [1, 0]]; // most screen pixels per css pixel, new light every so many frames
 
 const w = createWorld({ sound, wardrobe: () => wardrobe, on: { done, lost, loop } });
-const shop = createShop({ wardrobe: () => wardrobe, sound });
+const shop = createShop({ wardrobe: () => wardrobe, sound, party: () => go(LEVELS.length - 1) });
 Object.assign(w, { say: ui.say, also: ui.then, speak: ui.speak });
 const later = (secs, run) => plans.push({ at: w.time + secs, run });
 const what = (id) => wardrobe[id].what || `a ${id}`;
@@ -35,7 +35,6 @@ function title() {
   w.load(TITLE);
   w.him.born = w.time - 1;
   const more = $('#again');
-  more.hidden = !(save.level > 0);
   more.textContent = save.level < LEVELS.length - 1 ? `carry on from level ${save.level + 1}` : 'back to the party';
   dressing();
   layout();
@@ -44,6 +43,7 @@ function title() {
 function dressing() {
   const got = KINDS.filter((k) => wardrobe[k].color), miss = KINDS.filter((k) => !wardrobe[k].color);
   $('#pitch').textContent = `a puzzle game with a budget of $1. ${!got.length ? 'he’s three pixels tall, and there was nothing left for clothes.' : miss.length ? `there was nothing left for clothes, but so far people have bought him ${join(got.map(what))}.` : `there was nothing left for clothes, so people bought him ${join(got.map(what))}.`}`;
+  $('#again').hidden = !save.level || (!miss.length && save.level === LEVELS.length - 1); // his clothes lead to the party as well
   $('#dress').textContent = !miss.length ? 'see his clothes' : got.length ? `buy him ${miss.map((k) => (k === 'pants' ? k : `a ${k}`)).join(' or ')}` : 'buy him some clothes';
 }
 
@@ -172,7 +172,7 @@ function inside() {
   w.load(INSIDE);
   w.confetti(120);
   sound.fanfare();
-  ui.say(['he made it.', 'the people who dressed him are here too. go and say hello.', 'happy new year.'], { keep: true });
+  ui.say(['he made it.', 'whoever dressed him is in here too. go and say hello.', 'happy new year.'], { keep: true });
   later(21, () => { w.confetti(80); score('he got into the party.'); });
   layout();
   pads();
@@ -363,12 +363,13 @@ setInterval(() => { if (!document.hidden) dressUp(); }, 40000);
 
 // back from stripe
 const paid = new URLSearchParams(location.search).get('paid');
-if (KINDS.includes(paid)) {
+if (paid === 'all' || KINDS.includes(paid)) {
   history.replaceState(null, '', location.pathname);
   const plan = read(PLAN), mine = plan?.id === paid ? plan : null;
   if (mine) {
-    write(BOUGHT, { ...read(BOUGHT), [paid]: { color: mine.color, what: mine.what, by: mine.by } });
-    if (!wardrobe[paid].color) Object.assign(wardrobe[paid], { color: mine.color, what: mine.what, by: mine.by });
+    const got = pieces(mine);
+    write(BOUGHT, { ...read(BOUGHT), ...Object.fromEntries(got) });
+    for (const [k, thing] of got) if (!wardrobe[k].color) Object.assign(wardrobe[k], thing);
     dressing();
   }
   w.confetti(120);

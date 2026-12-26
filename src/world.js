@@ -277,13 +277,18 @@ export function createWorld({ sound, wardrobe, on }) {
 
   w.colors = () => WEARS.map((id, i) => wardrobe()[id]?.color || SKIN[i]);
   w.dressed = () => WEARS.every((id) => wardrobe()[id]?.color);
-  w.guests = () => WEARS.map((id, i) => {
-    const c = wardrobe()[id]?.color;
-    const others = [['#4d6fae', '#d8d2e8'], ['#39445e', '#c94f4f'], ['#6d4a7a', '#7fb58a']][i];
-    const colors = [others[0], others[1], ['#8a5a3c', '#f0b48c', '#c98d66'][i]];
-    colors[i] = c || colors[i];
-    return { id, colors, by: wardrobe()[id]?.by, what: wardrobe()[id]?.what || (i ? `a ${id}` : id) };
-  });
+  // the people who dressed him, dressed the same as he is
+  w.guests = () => {
+    const all = wardrobe(), one = WEARS.every((id) => all[id]?.lot);
+    if (one) return [{ id: 'all', at: 1, colors: WEARS.map((id) => all[id].color), by: all.hat.by, what: 'all of it' }];
+    return WEARS.map((id, i) => {
+      const c = all[id]?.color;
+      const others = [['#4d6fae', '#d8d2e8'], ['#39445e', '#c94f4f'], ['#6d4a7a', '#7fb58a']][i];
+      const colors = [others[0], others[1], ['#8a5a3c', '#f0b48c', '#c98d66'][i]];
+      colors[i] = c || colors[i];
+      return { id, at: i, colors, by: all[id]?.by, what: all[id]?.what || (i ? `a ${id}` : id) };
+    });
+  };
 
   w.draw = () => {
     const out = [], L = w.level;

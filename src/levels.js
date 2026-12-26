@@ -359,10 +359,10 @@ export const INSIDE = {
   tick(w) {
     w.sound.party(1);
     // whoever bought the clothes says so when he walks up to them
-    const near = w.guests().find((g, i) => Math.abs(PLACES[i] - w.him.x) < 1.3);
+    const near = w.guests().find((g) => Math.abs(PLACES[g.at] - w.him.x) < 1.3);
     if (near?.id !== w.mem.near) {
       w.mem.near = near?.id;
-      if (near) { w.speak(`${near.by ? `i’m ${near.by}. ` : ''}i got you ${near.what}.`, PLACES[['pants', 'shirt', 'hat'].indexOf(near.id)], 4.8, 3); w.sound.talk(5); }
+      if (near) { w.speak(`${near.by ? `i’m ${near.by}. ` : ''}i got you ${near.what}.`, PLACES[near.at], 4.8, 3); w.sound.talk(5); }
     }
   },
   draw(w, out) {
@@ -380,7 +380,7 @@ export const INSIDE = {
     T.person(out, 24, 0, ['#22202c', '#22202c', '#f4f0f0', '#c98d66'], { t: t * 1.05, hop: 0.3, least: 0.1 });
     out.push(box(21.5, 0, 5, 2, '#3a3350', { flat: 0.3 }), box(22, 2, 1.4, 0.3, '#c9c2dc', { flat: 0.6, least: 0.1, pattern: 0 }), box(24.6, 2, 1.4, 0.3, '#c9c2dc', { flat: 0.6, least: 0.1, pattern: 0 }));
     // the three who paid for his clothes
-    w.guests().forEach((g, i) => T.person(out, PLACES[i], 0, g.colors, { t: t + i * 0.4, hop: 0.7 + i * 0.2, least: 0.14 }));
+    w.guests().forEach((g) => T.person(out, PLACES[g.at], 0, g.colors, { t: t + g.at * 0.4, hop: 0.7 + g.at * 0.2, least: 0.14 }));
     T.ground(out, 1, ALL, { top: '#8a6a4f', dirt: '#3a2c3f', least: 0.1 });
     // the floor lights up
     for (let i = 0; i < 9; i++) out.push(box(7 + i * 2, -1, 2, 1, '#ffffff', { glow: hue(((i * 7 + Math.floor(t * 2) * 5) % 9) * 0.38, 0.1 + b * 0.32), pattern: 0.6, flat: 0.6 }));

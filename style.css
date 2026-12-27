@@ -104,6 +104,9 @@ dialog a { color: var(--red); text-underline-offset: 5px; text-decoration-thickn
 .rack .big.lot { margin-top: 14px; }
 .piece { display: grid; grid-template-columns: 44px 1fr; gap: 8px; margin-bottom: 8px; }
 .piece input[type="color"] { width: 44px; height: 46px; padding: 0; border: 0; background: none; cursor: pointer; }
+.till { border: dashed var(--soft); border-width: 2px 0; padding: 6px 0 8px; margin-bottom: 14px; }
+dialog .till p { display: flex; align-items: baseline; margin: 0; line-height: 28px; }
+.till em { flex: 1; height: 2px; margin: 0 8px; background: linear-gradient(90deg, currentColor 2px, #0000 2px) 0 0 / 8px 2px; opacity: .45; }
 .fit { display: grid; grid-template-columns: 96px 1fr; gap: 22px; align-items: start; }
 .doll { background: #1a1e38; padding: 30px 0; display: grid; justify-items: center; align-self: stretch; align-content: start; }
 .doll .px { width: 44px; height: 44px; }

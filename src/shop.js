@@ -23,6 +23,7 @@ export function createShop({ wardrobe, sound, party }) {
   const from = (g) => (g.by ? `from ${g.by}` : 'from somebody nice');
   const button = (className, textContent, onclick, more) => el('button', { className, type: 'button', textContent, onclick, ...more });
   const field = (name, max, placeholder, more) => el('input', { maxLength: max, placeholder, autocomplete: 'off', spellcheck: false, name, ...more });
+  const line = (what, price) => el('p', {}, el('span', { textContent: what }), el('em'), el('span', { textContent: price }));
   const toParty = () => button('big', 'go to the party', () => { closed = null; close(); party(); });
 
   function list({ met = false, then } = {}) {
@@ -42,10 +43,11 @@ export function createShop({ wardrobe, sound, party }) {
     }
     show(
       el('h2', { textContent: 'his clothes' }),
-      el('p', { textContent: `${met ? 'they won’t let him in like that, and the budget’s gone.' : `the budget was $1, so ${left.length < 3 ? 'he’s short of a few' : 'he hasn’t got any'}.`} these cost real money, ${all.price} each. that’s a dollar after the card fee.` }),
-      el('p', { textContent: 'there’s only one hat, one shirt and one pair of pants, ever. whoever buys one picks the color and says what it is, and he wears it in everybody’s game from then on.' }),
+      el('div', { className: 'till' }, line('this game has to make', '$3.00'), line('so far it’s made', `$${3 - left.length}.00`)),
+      el('p', { textContent: `${met ? 'they won’t let him in like that, and the budget’s gone.' : `the budget was $1, so ${left.length < 3 ? 'he’s short of a few' : 'he hasn’t got any'}.`} these cost real money, ${all.price} each, which is a dollar after the card fee.` }),
+      el('p', { textContent: 'there’s one of each for the whole internet. you pick the color and say what it is, and he wears it in everybody’s game from then on.' }),
       rack,
-      el('p', { textContent: 'the last level is a party, and he needs all three to get in. whoever bought them is in there too, by name.' }),
+      el('p', { textContent: 'he needs all three for the party in the last level. whoever bought them is in there too, by name.' }),
       el('div', { className: 'row' }, button('plain', 'back to the game', close)),
     );
   }

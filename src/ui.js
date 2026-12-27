@@ -13,6 +13,8 @@ export function el(tag, props = {}, ...kids) {
 }
 export const $ = (q) => document.querySelector(q);
 export const money = (c) => (c === 0 ? 'free' : c < 100 ? `${c}¢` : `$${(c / 100).toFixed(2)}`);
+// whoever bought it. a link only gets there after somebody has looked at the site
+export const giver = (g) => (g.link ? el('a', { href: g.link, target: '_blank', rel: 'noopener sponsored', textContent: g.by }) : g.by);
 export const px = (color, more = '') => el('span', { className: `px ${more}`, style: { background: color } });
 
 export function createUI() {

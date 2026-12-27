@@ -2,7 +2,7 @@ import { createLight } from './light.js';
 import { createWorld } from './world.js';
 import { createSound } from './sound.js';
 import { createShop, PLAN } from './shop.js';
-import { createUI, el, $, money } from './ui.js';
+import { createUI, el, $, money, giver } from './ui.js';
 import { LEVELS, TITLE, INSIDE, ITEMS, NEVER } from './levels.js';
 import { KINDS, pieces } from './pack.js';
 
@@ -39,10 +39,17 @@ function title() {
   dressing();
   layout();
 }
+// "a wizard hat from somebody.com and jorts from bob"
+function bought(got) {
+  const long = got.reduce((n, k) => n + what(k).length + (wardrobe[k].by || '').length, 0) > 110;
+  const name = (k) => (long ? (k === 'pants' ? k : `a ${k}`) : what(k)), from = (k) => (wardrobe[k].by ? [' from ', giver(wardrobe[k])] : []);
+  if (got.every((k) => wardrobe[k].lot)) return [join(got.map(name)), ...from(got[0])];
+  return got.flatMap((k, i) => [!i ? '' : i < got.length - 1 ? ', ' : ' and ', name(k), ...from(k)]);
+}
 // the title says what he's got on so far
 function dressing() {
   const got = KINDS.filter((k) => wardrobe[k].color), miss = KINDS.filter((k) => !wardrobe[k].color);
-  $('#pitch').textContent = `a puzzle game with a budget of $1. ${got.length ? `people bought him ${join(got.map(what))}` : 'there was nothing left for his clothes'}. ${miss.length ? `it has to make $3, and so far it’s made $${got.length}.` : 'it had to make $3, and it did.'}`;
+  $('#pitch').replaceChildren('a puzzle game with a budget of $1. ', ...(got.length ? ['people bought him ', ...bought(got)] : ['there was nothing left for his clothes']), miss.length ? `. it has to make $3, and so far it’s made $${got.length}.` : '. it had to make $3, and it did.');
   $('#again').hidden = !save.level || (!miss.length && save.level === LEVELS.length - 1); // his clothes lead to the party as well
   $('#dress').textContent = !miss.length ? 'see his clothes' : got.length ? `buy him ${miss.map((k) => (k === 'pants' ? k : `a ${k}`)).join(' or ')}` : 'buy him some clothes';
 }

@@ -1,5 +1,5 @@
 // the only things here that cost real money
-import { el, $, px } from './ui.js';
+import { el, $, px, giver } from './ui.js';
 import { KINDS, packed, clean } from './pack.js';
 
 const SKIN = { hat: '#fbd0b2', shirt: '#f1bd9c', pants: '#e6ab88' };
@@ -20,7 +20,7 @@ export function createShop({ wardrobe, sound, party }) {
   const close = () => box.close();
   box.addEventListener('close', () => { const f = closed; closed = null; f?.(); });
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
-  const from = (g) => (g.by ? `from ${g.by}` : 'from somebody nice');
+  const from = (g) => (g.by ? ['from ', giver(g)] : ['from somebody nice']);
   const button = (className, textContent, onclick, more) => el('button', { className, type: 'button', textContent, onclick, ...more });
   const field = (name, max, placeholder, more) => el('input', { maxLength: max, placeholder, autocomplete: 'off', spellcheck: false, name, ...more });
   const line = (what, price) => el('p', {}, el('span', { textContent: what }), el('em'), el('span', { textContent: price }));
@@ -33,7 +33,7 @@ export function createShop({ wardrobe, sound, party }) {
     const rack = el('div', { className: 'rack' });
     for (const id of KINDS) {
       const g = all[id];
-      rack.append(px(g.color || SKIN[id]), el('div', {}, g.color ? g.what || a(id) : a(id), g.color ? el('small', { textContent: from(g) }) : null),
+      rack.append(px(g.color || SKIN[id]), el('div', {}, g.color ? g.what || a(id) : a(id), g.color ? el('small', {}, ...from(g)) : null),
         g.color ? el('span', { textContent: 'sold', style: { color: '#a9a3ba' } }) : button('big', 'buy it', () => pick(id), { 'aria-label': `buy him ${a(id)}` }));
     }
     if (left.length === 3 && all.all?.pay) rack.append(el('span'), el('div', { className: 'lot' }, 'all three', el('small', { textContent: `${all.all.price}, and they’ll let him into the party` })), button('big lot', 'buy it', () => outfit(), { 'aria-label': 'buy him all three' }));
@@ -45,7 +45,7 @@ export function createShop({ wardrobe, sound, party }) {
       el('h2', { textContent: 'his clothes' }),
       el('div', { className: 'till' }, line('this game has to make', '$3.00'), line('so far it’s made', `$${3 - left.length}.00`)),
       el('p', { textContent: `${met ? 'they won’t let him in like that.' : left.length < 3 ? `he still needs ${left.map(a).join(' and ')}.` : 'he hasn’t got any.'} these cost real money, ${all.price} each, which is a dollar after the card fee.` }),
-      el('p', { textContent: 'there’s one of each for the whole internet. pick a color, say what it is, and he’ll wear it in everybody’s game.' }),
+      el('p', { textContent: 'there’s one of each for the whole internet. pick a color, say what it is and who it’s from, and he’ll wear it in everybody’s game.' }),
       rack,
       el('p', { textContent: 'he needs all three for the party in the last level. whoever bought them is in there too, by name.' }),
       el('div', { className: 'row' }, button('plain', 'back to the game', close)),
@@ -57,7 +57,7 @@ export function createShop({ wardrobe, sound, party }) {
   // the end of both forms: who it's from, how it'll read, and the way to stripe
   function rest(form, who, quote, price, pay, plan) {
     form.append(
-      el('label', { className: 'field' }, el('span', { textContent: 'who’s it from?' }), who),
+      el('label', { className: 'field' }, el('span', { textContent: 'who’s it from? a site turns into a link.' }), who),
       quote,
       el('div', { className: 'row' }, el('button', { className: 'big', textContent: `pay ${price}` }), button('plain', 'back', () => list())),
       el('p', { className: 'small', textContent: 'you pay on stripe’s page and come straight back here. if somebody beats you to it, you don’t pay. nasty ones get changed. the money goes to cole godfrey.' }),

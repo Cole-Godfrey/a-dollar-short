@@ -47,7 +47,7 @@ export function createShop({ wardrobe, sound, party }) {
       el('p', { textContent: `${met ? 'they won’t let him in like that.' : left.length < 3 ? `he still needs ${left.map(a).join(' and ')}.` : 'he hasn’t got any.'} these cost real money, ${all.price} each, which is a dollar after the card fee.` }),
       el('p', { textContent: 'there’s one of each for the whole internet. pick a color, say what it is and who it’s from, and he’ll wear it in everybody’s game.' }),
       rack,
-      el('p', { textContent: 'he needs all three for the party in the last level. whoever bought them is in there too, by name.' }),
+      el('p', { textContent: 'he needs all three for the new year’s party in the last level. whoever bought them is in there too, by name.' }),
       el('div', { className: 'row' }, button('plain', 'back to the game', close)),
     );
   }
@@ -57,7 +57,7 @@ export function createShop({ wardrobe, sound, party }) {
   // the end of both forms: who it's from, how it'll read, and the way to stripe
   function rest(form, who, quote, price, pay, plan) {
     form.append(
-      el('label', { className: 'field' }, el('span', { textContent: 'who’s it from? a site turns into a link.' }), who),
+      el('label', { className: 'field' }, el('span', { textContent: 'who’s it from? if it’s a site, the title screen links to it.' }), who),
       quote,
       el('div', { className: 'row' }, el('button', { className: 'big', textContent: `pay ${price}` }), button('plain', 'back', () => list())),
       el('p', { className: 'small', textContent: 'you pay on stripe’s page and come straight back here. if somebody beats you to it, you don’t pay. nasty ones get changed. the money goes to cole godfrey.' }),

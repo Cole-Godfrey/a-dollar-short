@@ -8,5 +8,9 @@
   },
   "pants": {
     "pay": "https://buy.stripe.com/dRmeVechx0NF31k3Oa1RC09"
+  },
+  "all": {
+    "price": "$3.60",
+    "pay": "https://buy.stripe.com/dRm14o95l2VNcBU3Oa1RC0b"
   }
 }

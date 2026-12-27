@@ -35,14 +35,14 @@ function title() {
   w.load(TITLE);
   w.him.born = w.time - 1;
   const more = $('#again');
-  more.textContent = save.level < LEVELS.length - 1 ? `carry on from level ${save.level + 1}` : 'back to the party';
+  more.textContent = save.level < LEVELS.length - 1 ? `back to level ${save.level + 1}` : 'back to the party';
   dressing();
   layout();
 }
 // the title says what he's got on so far
 function dressing() {
   const got = KINDS.filter((k) => wardrobe[k].color), miss = KINDS.filter((k) => !wardrobe[k].color);
-  $('#pitch').textContent = `a puzzle game with a budget of $1. ${!got.length ? 'he’s three pixels tall, and there was nothing left for clothes.' : miss.length ? `there was nothing left for clothes, but so far people have bought him ${join(got.map(what))}.` : `there was nothing left for clothes, so people bought him ${join(got.map(what))}.`}`;
+  $('#pitch').textContent = `a puzzle game with a budget of $1. ${got.length ? `people bought him ${join(got.map(what))}` : 'there was nothing left for his clothes'}. ${miss.length ? `it has to make $3, and so far it’s made $${got.length}.` : 'it had to make $3, and it did.'}`;
   $('#again').hidden = !save.level || (!miss.length && save.level === LEVELS.length - 1); // his clothes lead to the party as well
   $('#dress').textContent = !miss.length ? 'see his clothes' : got.length ? `buy him ${miss.map((k) => (k === 'pants' ? k : `a ${k}`)).join(' or ')}` : 'buy him some clothes';
 }

@@ -44,8 +44,8 @@ export function createShop({ wardrobe, sound, party }) {
     show(
       el('h2', { textContent: 'his clothes' }),
       el('div', { className: 'till' }, line('this game has to make', '$3.00'), line('so far it’s made', `$${3 - left.length}.00`)),
-      el('p', { textContent: `${met ? 'they won’t let him in like that, and the budget’s gone.' : `the budget was $1, so ${left.length < 3 ? 'he’s short of a few' : 'he hasn’t got any'}.`} these cost real money, ${all.price} each, which is a dollar after the card fee.` }),
-      el('p', { textContent: 'there’s one of each for the whole internet. you pick the color and say what it is, and he wears it in everybody’s game from then on.' }),
+      el('p', { textContent: `${met ? 'they won’t let him in like that.' : left.length < 3 ? `he still needs ${left.map(a).join(' and ')}.` : 'he hasn’t got any.'} these cost real money, ${all.price} each, which is a dollar after the card fee.` }),
+      el('p', { textContent: 'there’s one of each for the whole internet. pick a color, say what it is, and he’ll wear it in everybody’s game.' }),
       rack,
       el('p', { textContent: 'he needs all three for the party in the last level. whoever bought them is in there too, by name.' }),
       el('div', { className: 'row' }, button('plain', 'back to the game', close)),

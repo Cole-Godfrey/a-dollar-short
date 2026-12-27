@@ -8,7 +8,7 @@ a puzzle game with a budget of $1.
 
 everything in a level has a price. gravity is 10¢, the moon is 25¢ and graphics are 30¢. you buy what he needs to get to the door, and you can take things back for the full price. some levels can only be solved by taking something back. it takes about ten minutes.
 
-the hero is three pixels tall, a cent for each, and there was nothing left for clothes, so those cost real money. there's one hat, one shirt and one pair of pants, $1.40 each, which is a dollar after the card fee. whoever buys one picks the color and says what it is, and he wears it in everybody's game from then on. when he has all three they let him into the party at the end. `wardrobe.json` says what he's got so far.
+the hero is three pixels tall, a cent for each, and there was nothing left for clothes, so those cost real money. there's one hat, one shirt and one pair of pants, $1.40 each, which is a dollar after the card fee, or $3.60 for all three. whoever buys one picks the color and says what it is and who it's from, and he wears it in everybody's game from then on. if it's from a site, the title screen links to it. when he has all three they let him into the party at the end. `wardrobe.json` says what he's got so far.
 
 ## how it's made
 
